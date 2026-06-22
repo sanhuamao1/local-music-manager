@@ -12,6 +12,7 @@ pub struct Song {
     pub duration: f64,
     pub file_size: i64,
     pub has_cover: bool,
+    pub file_type: String,
     pub tags: Vec<TagInfo>,
 }
 
@@ -48,6 +49,7 @@ pub fn init_db(db: &Connection) -> SqlResult<()> {
             duration REAL DEFAULT 0,
             file_size INTEGER DEFAULT 0,
             has_cover INTEGER DEFAULT 0,
+            file_type TEXT NOT NULL DEFAULT 'mp3',
             created_at TEXT DEFAULT (datetime('now')),
             updated_at TEXT DEFAULT (datetime('now'))
         );
@@ -71,14 +73,22 @@ pub fn init_db(db: &Connection) -> SqlResult<()> {
         CREATE INDEX IF NOT EXISTS idx_songs_file_path ON songs(file_path);
         ",
     )?;
+
+    // Migration: add file_type column for multi-format support
+    // .ok() ensures idempotency — ignores error if column already exists
+    db.execute(
+        "ALTER TABLE songs ADD COLUMN file_type TEXT NOT NULL DEFAULT 'mp3'",
+        [],
+    ).ok();
+
     Ok(())
 }
 
-pub fn insert_song(db: &Connection, file_path: &str, file_name: &str, title: &str, artist: &str, album: &str, duration: f64, file_size: i64, has_cover: bool) -> SqlResult<i64> {
+pub fn insert_song(db: &Connection, file_path: &str, file_name: &str, title: &str, artist: &str, album: &str, duration: f64, file_size: i64, has_cover: bool, file_type: &str) -> SqlResult<i64> {
     db.execute(
-        "INSERT OR REPLACE INTO songs (file_path, file_name, title, artist, album, duration, file_size, has_cover, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, datetime('now'))",
-        params![file_path, file_name, title, artist, album, duration, file_size, has_cover as i32],
+        "INSERT OR REPLACE INTO songs (file_path, file_name, title, artist, album, duration, file_size, has_cover, file_type, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now'))",
+        params![file_path, file_name, title, artist, album, duration, file_size, has_cover as i32, file_type],
     )?;
     Ok(db.last_insert_rowid())
 }
@@ -293,6 +303,7 @@ fn get_songs_with_tags(db: &Connection, sql: &str, params: &[&dyn rusqlite::type
                 duration: row.get(6)?,
                 file_size: row.get(7)?,
                 has_cover: row.get::<_, i32>(8)? != 0,
+                file_type: row.get(9)?,
                 tags: Vec::new(),
             })
         },

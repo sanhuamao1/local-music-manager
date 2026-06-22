@@ -6,6 +6,18 @@
 
 ![alt text](image.png)
 
+支持
+| 扩展名 | MIME 类型 | 说明 |
+|--------|-----------|------|
+| `.mp3` | `audio/mpeg` | MPEG Audio Layer III |
+| `.flac` | `audio/flac` | Free Lossless Audio Codec |
+| `.wav` | `audio/wav` | Waveform Audio |
+| `.ogg` | `audio/ogg` | Ogg Vorbis 容器 |
+| `.opus` | `audio/ogg; codecs=opus` | Opus 编码（Ogg 容器） |
+| `.aac` | `audio/aac` | Advanced Audio Coding |
+| `.m4a` | `audio/mp4` | MP4 容器中的 AAC 音频 |
+| `.mp4` | `audio/mp4` | MP4 容器音频 |
+
 ## 开发说明
 
 ### 环境

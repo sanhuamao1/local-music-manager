@@ -74,7 +74,7 @@ export default function SongTable({
       <thead>
         <tr>
           <th style={{ width: 40 }}>#</th>
-          <th style={{ width: 36 }}></th>
+          <th style={{ width: 42 }}></th>
           <th className="sortable" onClick={() => handleSort('title')}>标题{getSortIndicator('title')}</th>
           <th className="sortable" onClick={() => handleSort('artist')}>歌手{getSortIndicator('artist')}</th>
           <th className="sortable" onClick={() => handleSort('album')}>专辑{getSortIndicator('album')}</th>

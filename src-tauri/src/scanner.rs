@@ -11,6 +11,11 @@ use walkdir::WalkDir;
 
 use crate::database;
 
+/// Audio file extensions supported for scanning and playback
+const SUPPORTED_EXTENSIONS: &[&str] = &[
+    "mp3", "flac", "wav", "ogg", "opus", "aac", "m4a", "mp4", "wma",
+];
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ScanResult {
     pub new_songs: usize,
@@ -49,7 +54,7 @@ pub fn scan_folder(folder: &Path, db: &Connection, covers_dir: &Path) -> ScanRes
             .map(|e| e.to_lowercase())
             .unwrap_or_default();
 
-        if ext != "mp3" {
+        if !SUPPORTED_EXTENSIONS.contains(&ext.as_str()) {
             continue;
         }
 
@@ -76,7 +81,7 @@ pub fn scan_folder(folder: &Path, db: &Connection, covers_dir: &Path) -> ScanRes
             continue;
         }
 
-        match process_file(path, &abs_path, db, covers_dir) {
+        match process_file(path, &abs_path, db, covers_dir, &ext) {
             Ok(_) => new_songs += 1,
             Err(_) => skipped += 1,
         }
@@ -97,7 +102,7 @@ pub fn scan_folder(folder: &Path, db: &Connection, covers_dir: &Path) -> ScanRes
     }
 }
 
-fn process_file(path: &Path, abs_path: &str, db: &Connection, covers_dir: &Path) -> Result<(), String> {
+fn process_file(path: &Path, abs_path: &str, db: &Connection, covers_dir: &Path, file_type: &str) -> Result<(), String> {
     let tagged_file = lofty::read_from_path(path)
         .map_err(|e| format!("Failed to read tags from {}: {}", path.display(), e))?;
 
@@ -137,7 +142,7 @@ fn process_file(path: &Path, abs_path: &str, db: &Connection, covers_dir: &Path)
     };
 
     // Insert into database
-    let song_id = database::insert_song(db, abs_path, &file_name, &title, &artist, &album, duration, file_size, false)
+    let song_id = database::insert_song(db, abs_path, &file_name, &title, &artist, &album, duration, file_size, false, file_type)
         .map_err(|e| format!("DB insert failed: {}", e))?;
 
     // Extract cover art

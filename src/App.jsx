@@ -8,6 +8,24 @@ import FilterRow from './components/FilterRow.jsx';
 import SongTable from './components/SongTable.jsx';
 import PlayerBar from './components/PlayerBar.jsx';
 
+const MIME_MAP = {
+  mp3: 'audio/mpeg',
+  flac: 'audio/flac',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  opus: 'audio/ogg; codecs=opus',
+  aac: 'audio/aac',
+  m4a: 'audio/mp4',
+  mp4: 'audio/mp4',
+  wma: 'audio/x-ms-wma',
+};
+
+function getMimeType(filePath) {
+  const parts = (filePath || '').split('.');
+  const ext = (parts.length > 1 ? parts[parts.length - 1] : '').toLowerCase();
+  return MIME_MAP[ext] || 'audio/mpeg';
+}
+
 export default function App() {
   const [songs, setSongs] = useState([]);
   const [tags, setTags] = useState([]);
@@ -109,7 +127,7 @@ export default function App() {
   const handlePlaySong = useCallback(async (song) => {
     try {
       const data = await readFile(song.file_path);
-      const blob = new Blob([data], { type: 'audio/mpeg' });
+      const blob = new Blob([data], { type: getMimeType(song.file_path) });
       const url = URL.createObjectURL(blob);
       if (audioRef.current.src && audioRef.current.src.startsWith('blob:')) {
         URL.revokeObjectURL(audioRef.current.src);
