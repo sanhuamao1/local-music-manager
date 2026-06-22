@@ -277,6 +277,7 @@ body {
 /* Song Table */
 .song-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   user-select: none;
 }
@@ -297,6 +298,15 @@ body {
   color: var(--text-muted);
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
+}
+
+.song-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.song-table th.sortable:hover {
+  color: var(--text-primary);
 }
 
 .song-table tbody tr {

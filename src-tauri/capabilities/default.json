@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/nickolay/tauri-docs/refs/heads/v2/src/content/docs/_schema/capabilities.schema.json",
   "identifier": "default",
-  "description": "Default capabilities for MP3 Manager",
+  "description": "Default capabilities for Audio Manager",
   "windows": ["main"],
   "permissions": [
     "core:default",

@@ -62,19 +62,18 @@ fn main() {
         .expect("error while running tauri application");
 }
 
-/// Get the app data directory (e.g. %APPDATA%/com.mp3manager.app/)
 fn dirs_next() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         std::env::var("APPDATA")
             .ok()
-            .map(|p| PathBuf::from(p).join("com.mp3manager.app"))
+            .map(|p| PathBuf::from(p).join("com.audiomanager.app"))
     }
     #[cfg(not(target_os = "windows"))]
     {
         std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .ok()
-            .map(|p| PathBuf::from(p).join(".local").join("share").join("com.mp3manager.app"))
+            .map(|p| PathBuf::from(p).join(".local").join("share").join("com.audiomanager.app"))
     }
 }

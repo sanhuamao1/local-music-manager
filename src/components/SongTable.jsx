@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react';
 import SongRow from './SongRow.jsx';
 
 export default function SongTable({
@@ -24,6 +25,37 @@ export default function SongTable({
     );
   }
 
+  const [sortField, setSortField] = useState(null);
+  const [sortDirection, setSortDirection] = useState(null);
+
+  const handleSort = (field) => {
+    if (sortField !== field) {
+      setSortField(field);
+      setSortDirection('asc');
+    } else if (sortDirection === 'asc') {
+      setSortDirection('desc');
+    } else {
+      setSortField(null);
+      setSortDirection(null);
+    }
+  };
+
+  const sortedSongs = useMemo(() => {
+    if (!sortField || !sortDirection) return songs;
+    return [...songs].sort((a, b) => {
+      const aVal = (a[sortField] || '').toLowerCase();
+      const bVal = (b[sortField] || '').toLowerCase();
+      if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [songs, sortField, sortDirection]);
+
+  const getSortIndicator = (field) => {
+    if (sortField !== field) return null;
+    return sortDirection === 'asc' ? ' (A-Z)' : ' (Z-A)';
+  };
+
   const formatDuration = (secs) => {
     if (!secs || secs <= 0) return '--';
     const m = Math.floor(secs / 60);
@@ -41,19 +73,19 @@ export default function SongTable({
     <table className="song-table">
       <thead>
         <tr>
-          <th style={{ width: 30 }}>#</th>
+          <th style={{ width: 40 }}>#</th>
           <th style={{ width: 36 }}></th>
-          <th>标题</th>
-          <th>歌手</th>
-          <th style={{ width: 120 }}>专辑</th>
+          <th className="sortable" onClick={() => handleSort('title')}>标题{getSortIndicator('title')}</th>
+          <th className="sortable" onClick={() => handleSort('artist')}>歌手{getSortIndicator('artist')}</th>
+          <th className="sortable" onClick={() => handleSort('album')}>专辑{getSortIndicator('album')}</th>
           <th style={{ width: 80 }}>时长</th>
-          <th style={{ width: 80 }}>大小</th>
+          <th style={{ width: 70 }}>大小</th>
           <th style={{ width: 200 }}>标签</th>
-          <th style={{ width: 70 }}>操作</th>
+          <th style={{ width: 50 }}>操作</th>
         </tr>
       </thead>
       <tbody>
-        {songs.map((song, i) => (
+        {sortedSongs.map((song, i) => (
           <SongRow
             key={song.id || i}
             index={i + 1}

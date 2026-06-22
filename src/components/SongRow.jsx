@@ -22,7 +22,6 @@ export default function SongRow({
   onCloseTagEdit,
 }) {
   const songTags = song.tags || [];
-  const clickTimerRef = useRef(null);
 
   return (
     <tr
@@ -54,9 +53,9 @@ export default function SongRow({
       </td>
       <td>{formatDuration(song.duration)}</td>
       <td>{formatSize(song.file_size)}</td>
-      <td className="tag-cell" onDoubleClick={(e) => {
+      <td className="tag-cell" onClick={(e) => {
         e.stopPropagation();
-        clearTimeout(clickTimerRef.current);
+        e.preventDefault();
         onEditTags(song);
       }}>
         {isEditing ? (
@@ -77,9 +76,7 @@ export default function SongRow({
                 className="tag-chip tag-clickable"
                 onClick={(e) => {
                   e.stopPropagation();
-                  clickTimerRef.current = setTimeout(() => {
-                    onTagFilterClick(name);
-                  }, 200);
+                  onTagFilterClick(name);
                 }}
               >
                 {name}
