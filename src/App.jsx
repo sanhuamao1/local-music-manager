@@ -155,6 +155,18 @@ export default function App() {
     }
   }, [currentSong, isPlaying]);
 
+  // 空格键播放/暂停
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code === 'Space' && e.target === document.body) {
+        e.preventDefault();
+        handleTogglePlay();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [handleTogglePlay]);
+
   const handleSkip = useCallback((direction) => {
     if (!currentSong || songs.length === 0) return;
     const idx = songs.findIndex(s => s.id === currentSong.id);
